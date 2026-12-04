@@ -30,7 +30,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px;ma
 header b{font-weight:500;font-size:20px;letter-spacing:-.01em}
 header nav{display:flex;gap:18px}
 header nav a:hover{text-decoration:underline}
-main{max-width:860px;margin:0 auto;padding:0 20px;display:grid;gap:clamp(180px,26vw,340px)}
+main{--gap:clamp(180px,26vw,340px);max-width:860px;margin:0 auto;padding:0 20px;display:grid;gap:var(--gap)}
+figure.near{margin-top:calc(56px - var(--gap))}
 figure{margin:0}
 .clips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .clips video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;filter:grayscale(1)}
@@ -132,7 +133,7 @@ const clips=[
 const feed=[
   {type:"profile", src:"/media/58d473c8d6.png"},
   {type:"video", url:"https://www.youtube.com/watch?v=xHCPA57gR70", title:"Runout"},
-  {type:"video", url:"https://www.youtube.com/watch?v=eZWCpMyUDyk", title:"Additional sound by jevn"},
+  {type:"video", url:"https://www.youtube.com/watch?v=eZWCpMyUDyk", title:"Additional sound", near:true},
   {type:"clips", url:"https://www.instagram.com/p/DGyBpeRys-0/", title:"From Sora"},
   {type:"releases"}
 ];
@@ -168,7 +169,7 @@ document.getElementById('feed').innerHTML=feed.filter(f=>f.type==='releases'||f.
   }
   if(f.type==='video'){
     const id=ytId(f.url);
-    return `<figure><div class="box vd">${id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="${esc(f.title)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`:''}</div>
+    return `<figure${f.near?' class="near"':''}><div class="box vd">${id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="${esc(f.title)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`:''}</div>
       ${f.title?`<figcaption><b>${esc(f.title)}</b></figcaption>`:''}</figure>`;
   }
   return `<figure><div class="box ph${f.wide?' wide':''}">${f.src?`<img src="${esc(f.src)}" alt="${esc(f.text)}" loading="lazy">`:''}</div>
