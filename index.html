@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jevn</title>
+<meta name="description" content="jevn — music, videos, and a guestbook.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jevn.kr/">
+<meta property="og:title" content="jevn">
+<meta property="og:description" content="eye">
+<meta property="og:image" content="https://jevn.kr/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jevn.kr/og.png">
+<style>html,body{margin:0;background:#fff}</style>
+</head>
+<body>
+<script type="text/plain" class="po">.ct{justify-self:start}.ct[href]:hover{text-decoration:underline}
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;width:100%;border:0;padding:24px;background:#fff;cursor:pointer;transition:opacity .8s ease}
+#intro .eyewrap{position:relative;display:block;width:min(640px,90vw);aspect-ratio:1000/560}</script>
+<script type="text/plain" class="pn">.ct{justify-self:start}.ct[href]:hover{text-decoration:underline}
+#intro{position:fixed;inset:0;z-index:50;display:block;width:100%;height:100%;border:0;padding:0;margin:0;background:#fff;cursor:pointer;transition:opacity .8s ease;touch-action:manipulation}
+#intro .eyewrap{position:absolute;inset:0;display:block}</script>
+<script type="text/plain" class="po">#intro canvas{display:block;width:100%;height:100%}
+#intro .tag{position:absolute;left:0;bottom:100%;margin-bottom:10px;font:500 13px/1 "Noto Sans KR",system-ui,sans-serif;color:#000}</script>
+<script type="text/plain" class="pn">#intro canvas{display:block;width:100%;height:100%}
+#intro .tag{position:absolute;left:0;top:0;opacity:0;transition:opacity .8s ease;font:500 13px/1 "Noto Sans KR",system-ui,sans-serif;color:#000}</script>
+<script type="text/plain" class="po"><body class="locked">
+<button id="intro" aria-label="Enter site"><span class="eyewrap" id="eyewrap"><span class="tag">eye</span><canvas id="eyeCv" width="1000" height="560"></canvas></span></button></script>
+<script type="text/plain" class="pn"><body class="locked">
+<button id="intro" aria-label="Enter site"><span class="eyewrap" id="eyewrap"><span class="tag" id="eyeTag">eye</span><canvas id="eyeCv"></canvas></span></button></script>
+<script type="text/plain" class="po">  const opening=()=>{o.beginPath();o.moveTo(UP[0][0],UP[0][1]);for(const p of UP)o.lineTo(p[0],p[1]);for(let i=LO.length-1;i>=0;i--)o.lineTo(LO[i][0],LO[i][1]);o.closePath()};
+  let gx=0,gy=0,tx=0,ty=0,blink=0,lastMove=0,dirty=true;
+  const draw=()=>{</script>
+<script type="text/plain" class="pn">  const opening=()=>{o.beginPath();o.moveTo(UP[0][0],UP[0][1]);for(const p of UP)o.lineTo(p[0],p[1]);for(let i=LO.length-1;i>=0;i--)o.lineTo(LO[i][0],LO[i][1]);o.closePath()};
+  let gx=0,gy=0,tx=0,ty=0,blink=0,lastMove=0,dirty=true,viewDirty=true;
+  // 화면 전체 캔버스: 처음엔 눈동자가 화면을 꽉 채웠다가, 천천히 줄어들며 눈 전체가 보여요
+  let VW=0,VH=0,DPR=1,S=1,OX=0,OY=0,SR=1,Z0=6,zStart=-1,zDone=false,FS=6;
+  const ZOOM_MS=3200;
+  const tg=document.getElementById('eyeTag');
+  const fit=()=>{VW=innerWidth;VH=innerHeight;FS=VW<700?5:6;DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
+    SR=Math.min(VW*.96/W,VH*.9/H);Z0=Math.max(1.08*VH/H,1.08*VW/W,.42*Math.min(VW,VH)/110)/SR;
+    if(tg){tg.style.left=Math.max(16,VW/2-500*SR)+'px';tg.style.top=Math.max(16,VH/2-280*SR-28)+'px'}viewDirty=true};
+  fit();addEventListener('resize',fit);
+  const view=now=>{
+    let e=1;if(!still&&zStart>=0){const p=Math.max(0,Math.min(1,(now-zStart)/ZOOM_MS));e=p<1?(p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2):1;if(p<1)viewDirty=true;else if(!zDone){zDone=true;if(tg)tg.style.opacity='1'}}
+    else if(still&&tg)tg.style.opacity='1';
+    S=SR*(1+(Z0-1)*(1-e));
+    const cx=(IC[0]+gx)+(500-(IC[0]+gx))*e,cy=(IC[1]+gy)+(280-(IC[1]+gy))*e;
+    OX=VW/2-cx*S;OY=VH/2-cy*S};
+  const compose=()=>{</script>
+<script type="text/plain" class="po">    for(let i=0,j=0;j<W*H;i+=4,j++)gbuf[j]=d[i]/255;
+    for(let k=0;k<3;k++){boxH(gbuf,tbuf,4);boxV(tbuf,gbuf,4)}</script>
+<script type="text/plain" class="pn">    for(let i=0,j=0;j<W*H;i+=4,j++)gbuf[j]=d[i]/255;
+    for(let k=0;k<3;k++){boxH(gbuf,tbuf,3);boxV(tbuf,gbuf,3)}
+  };
+  const render=()=>{</script>
+<script type="text/plain" class="po">    // 이미지를 글자로: 어두운 곳일수록 촘촘한 글자
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#000';
+    ctx.font='600 13px "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace';ctx.textBaseline='top';
+    const CW=8,CH=13,RAMP=" ..::-=eyvnjmM#";
+    for(let cy=0;cy<H;cy+=CH){for(let cx=0;cx<W;cx+=CW){
+      let s=0;for(const [ox,oy] of [[2,3],[6,3],[2,9],[6,9]]){const j=(cy+oy)*W+cx+ox;s+=gbuf[j]+noise[j]*.35}
+      const dark=1-s/4;let k=Math.round(Math.max(0,Math.min(1,(dark-.12)/.8))*(RAMP.length-1));</script>
+<script type="text/plain" class="pn">    // 이미지를 글자로: 어두운 곳일수록 촘촘한 글자
+    ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,VW,VH);ctx.fillStyle='#000';
+    ctx.font='600 '+FS+'px "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace';ctx.textBaseline='top';
+    const CW=FS*.6,CH=FS,RAMP=" ..::-=eyvnjmM#",SP=[[CW*.25,CH*.3],[CW*.75,CH*.3],[CW*.25,CH*.75],[CW*.75,CH*.75]];
+    for(let cy=0;cy<VH;cy+=CH){for(let cx=0;cx<VW;cx+=CW){
+      let s=0;for(const [ox,oy] of SP){
+        const X=Math.floor(cx+ox),Y=Math.floor(cy+oy),sx=Math.floor((X-OX)/S),sy=Math.floor((Y-OY)/S);
+        let g=1;if(sx>=0&&sx<W&&sy>=0&&sy<H){const f=Math.min(1,Math.min(sx,W-1-sx,sy,H-1-sy)/40);g=1-(1-gbuf[sy*W+sx])*f}
+        s+=g+noise[(Y%H)*W+(X%W)]*.35}
+      const dark=1-s/4;let k=Math.round(Math.pow(Math.max(0,Math.min(1,(dark-.08)/.78)),.75)*(RAMP.length-1));</script>
+<script type="text/plain" class="po">  };
+  const look=(x,y)=>{const r=cv.getBoundingClientRect();const ex=r.left+r.width*IC[0]/W,ey=r.top+r.height*IC[1]/H;
+    tx=190*Math.tanh((x-ex)/(r.width*.45));ty=24*Math.tanh((y-ey)/(r.height*.8));lastMove=performance.now()};</script>
+<script type="text/plain" class="pn">  };
+  const look=(x,y)=>{const ex=OX+IC[0]*S,ey=OY+IC[1]*S;
+    tx=190*Math.tanh((x-ex)/(W*S*.45));ty=24*Math.tanh((y-ey)/(H*S*.8));lastMove=performance.now()};</script>
+<script type="text/plain" class="po">    }
+    if(dirty){draw();dirty=false}</script>
+<script type="text/plain" class="pn">    }
+    if(dirty){compose();dirty=false;viewDirty=true}
+    view(now);
+    if(viewDirty){viewDirty=false;render()}</script>
+<script type="text/plain" class="po">  };
+  function start(){const go=()=>{draw();requestAnimationFrame(frame)};(document.fonts&&document.fonts.load)?document.fonts.load('600 13px "IBM Plex Mono"').then(go,go):go()}</script>
+<script type="text/plain" class="pn">  };
+  function start(){const go=()=>{compose();dirty=false;zStart=performance.now()+500;view(zStart);render();requestAnimationFrame(frame)};(document.fonts&&document.fonts.load)?document.fonts.load('600 5px "IBM Plex Mono"').then(go,go):go()}</script>
+<script>
+(function(){
+  var O=document.querySelectorAll('.po'),N=document.querySelectorAll('.pn'),P=[];
+  for(var i=0;i<O.length;i++)P.push([O[i].textContent,N[i].textContent]);
+  fetch('/base.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+    var ok=P.every(function(p){return t.indexOf(p[0])>=0});
+    if(ok)P.forEach(function(p){t=t.split(p[0]).join(p[1])});
+    document.open();document.write(t);document.close();
+  }).catch(function(){location.replace('/base.html')});
+})();
+</script>
+</body>
+</html>
