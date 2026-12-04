@@ -76,15 +76,17 @@ body.locked{overflow:hidden}
 .gb li b{font-weight:500;margin-right:12px}
 .gb .msg{display:block;min-height:1.4em;font-size:11px}
 @media(max-width:600px){footer{flex-direction:column-reverse;align-items:stretch;gap:40px}.gb{width:100%}}
-/* 배경음악 버튼: 오른쪽 아래 작은 막대 네 개 */
-#snd{position:fixed;right:20px;bottom:20px;z-index:40;display:flex;align-items:flex-end;gap:3px;height:28px;padding:6px 4px;background:none;border:0;cursor:pointer;color:#000;opacity:0;transition:opacity .8s ease}
-#snd.on,#snd.ready{opacity:1}
+/* 배경음악 버튼: 오른쪽 아래, 글자 + 막대 */
+#snd{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border:1px solid #000;border-radius:999px;cursor:pointer;color:#000;font:500 12px/1 "Noto Sans KR",system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .8s ease}
+#snd.ready{opacity:1;pointer-events:auto}
+#snd .bars{display:flex;align-items:flex-end;gap:2px;height:12px}
 #snd i{display:block;width:2px;height:3px;background:currentColor}
 #snd.on i{animation:snd 1.1s ease-in-out infinite}
 #snd.on i:nth-child(2){animation-delay:.25s}#snd.on i:nth-child(3){animation-delay:.5s}#snd.on i:nth-child(4){animation-delay:.12s}
-@keyframes snd{0%,100%{height:3px}50%{height:14px}}
-#snd:focus-visible{outline:1px solid #000;outline-offset:4px}
-@media(prefers-reduced-motion:reduce){#snd.on i{animation:none;height:10px}}
+@keyframes snd{0%,100%{height:3px}50%{height:12px}}
+#snd:hover{background:#000;color:#fff}
+#snd:focus-visible{outline:1px solid #000;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#snd.on i{animation:none;height:9px}}
 </style>
 </head>
 <body class="locked">
@@ -283,44 +285,33 @@ document.getElementById('gbForm').addEventListener('submit',async e=>{
 load();
 }
 </script>
-<audio id="bgm" src="/bgm.mp3" loop preload="auto"></audio>
-<button id="snd" type="button" aria-label="Sound on" title="sound"><i></i><i></i><i></i><i></i></button>
+<audio id="bgm" src="/bgm.mp3" loop preload="auto" playsinline></audio>
+<button id="snd" type="button" aria-label="Turn sound on"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sndTxt">sound off</span></button>
 <script>
-/* ===== 배경음악: 눈(입장 화면)을 누르면 음악이 서서히 시작돼요. 오른쪽 아래 막대로 끄고 켜요 ===== */
+/* ===== 배경음악: 눈(입장 화면)을 누르면 음악이 시작돼요. 오른쪽 아래 버튼으로 끄고 켜요 ===== */
 (function(){
-  var a=document.getElementById('bgm'),b=document.getElementById('snd'),VOL=0.5,KEY='jevn-bgm-off';
-  var off=false;try{off=localStorage.getItem(KEY)==='1'}catch(e){}
-  var ac=null,g=null;
-  // 아이폰은 audio.volume을 무시해서, 볼륨 조절은 Web Audio로 해요
-  function setup(){
-    if(ac)return;
-    try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();g=ac.createGain();g.gain.value=0;ac.createMediaElementSource(a).connect(g);g.connect(ac.destination)}catch(e){ac=null;g=null}
-  }
-  function ramp(to,ms){
-    if(g){var t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to,t+ms/1000);return}
-    var from=a.volume,st=performance.now();(function step(n){var p=Math.min(1,(n-st)/ms);a.volume=from+(to-from)*p;if(p<1)requestAnimationFrame(step)})(st);
-  }
-  function ui(on){b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Sound off':'Sound on')}
-  var playing=false,ducked=false;
+  var a=document.getElementById('bgm'),b=document.getElementById('snd'),tx=document.getElementById('sndTxt'),VOL=0.6,KEY='jevn-sound';
+  var off=false;try{off=localStorage.getItem(KEY)==='off'}catch(e){}
+  var playing=false,fadeT=0;
+  function ui(on){b.classList.toggle('on',on);tx.textContent=on?'sound on':'sound off';b.setAttribute('aria-label',on?'Turn sound off':'Turn sound on')}
+  function fade(to,ms,done){cancelAnimationFrame(fadeT);var from=a.volume,st=performance.now();
+    (function step(n){var p=Math.min(1,(n-st)/ms);try{a.volume=from+(to-from)*p}catch(e){}if(p<1)fadeT=requestAnimationFrame(step);else if(done)done()})(st)}
   function play(){
-    setup();if(ac&&ac.state==='suspended')ac.resume();
-    if(!g)a.volume=0;
-    var p=a.play();
-    var ok=function(){playing=true;ui(true);ramp(VOL,2500)};
-    if(p&&p.then)p.then(ok,function(){ui(false)});else ok();
+    try{a.volume=0}catch(e){}
+    var p=a.play();playing=true;ui(true);fade(VOL,2000);
+    if(p&&p.catch)p.catch(function(){playing=false;ui(false)});
   }
-  function stop(){playing=false;ui(false);ramp(0,400);setTimeout(function(){if(!playing)a.pause()},450)}
-  // 입장(눈 클릭) 때 시작
+  function stop(){playing=false;ui(false);fade(0,300,function(){if(!playing)a.pause()})}
+  function enter(){b.classList.add('ready');if(!off&&!playing)play()}
   var it=document.getElementById('intro');
-  if(it)it.addEventListener('click',function(){b.classList.add('ready');if(!off)play()});
-  else{b.classList.add('ready');document.addEventListener('pointerdown',function f(e){if(b.contains(e.target))return;document.removeEventListener('pointerdown',f);if(!off&&!playing)play()})}
+  if(it)it.addEventListener('click',enter);
+  else{b.classList.add('ready');document.addEventListener('pointerdown',function f(e){if(b.contains(e.target))return;document.removeEventListener('pointerdown',f);enter()})}
   b.addEventListener('click',function(){
     if(playing){off=true;stop()}else{off=false;play()}
-    try{localStorage.setItem(KEY,off?'1':'0')}catch(e){}
+    try{localStorage.setItem(KEY,off?'off':'on')}catch(e){}
   });
-  // 유튜브 영상을 누르면 배경음악은 잠시 꺼져요
-  addEventListener('blur',function(){setTimeout(function(){var el=document.activeElement;if(playing&&el&&el.tagName==='IFRAME'){ducked=true;stop()}},0)});
-  addEventListener('focus',function(){ducked=false});
+  // 유튜브 영상을 누르면 배경음악은 잠시 멈춰요
+  addEventListener('blur',function(){setTimeout(function(){var el=document.activeElement;if(playing&&el&&el.tagName==='IFRAME')stop()},0)});
 })();
 </script>
 </body>
