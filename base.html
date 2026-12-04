@@ -75,6 +75,9 @@ body.locked{overflow:hidden}
 .gb li{overflow-wrap:anywhere}
 .gb li b{font-weight:500;margin-right:12px}
 .gb .msg{display:block;min-height:1.4em;font-size:11px}
+.gb li .del{margin-left:10px;background:none;border:0;padding:0 2px;font:inherit;font-size:13px;line-height:1;color:#888;cursor:pointer}
+.gb li .del:hover{color:#000}
+.gb .adm{display:flex;gap:8px;margin:0 0 16px}.gb .adm input{flex:1;border-bottom:1px solid #000}.gb .adm button{order:0;flex:none;width:auto;font-size:12px;margin:0}
 @media(max-width:600px){footer{flex-direction:column-reverse;align-items:stretch;gap:40px}.gb{width:100%}}
 /* 배경음악 버튼: 오른쪽 아래, 글자 + 막대 */
 #snd{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border:1px solid #000;border-radius:999px;cursor:pointer;color:#000;font:500 12px/1 "Noto Sans KR",system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .8s ease}
@@ -265,12 +268,12 @@ let local=[];
 const gl=document.getElementById('gbList'),gn=document.getElementById('gbName'),gm=document.getElementById('gbMsg'),gbtn=document.getElementById('gbBtn'),gnote=document.getElementById('gbNote');
 const fmt=d=>{const t=new Date(d);return `${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`};
 const render=rows=>{
-  gl.innerHTML=rows.map(r=>`<li><b>${esc(r.name)}</b>${esc(r.message)}</li>`).join('');
+  gl.innerHTML=rows.map(r=>`<li><b>${esc(r.name)}</b>${esc(r.message)}${ADMIN&&r.id!=null?`<button class="del" type="button" data-id="${esc(r.id)}" aria-label="Delete">×</button>`:''}</li>`).join('');
 };
 const api=(q,o={})=>fetch(`${SB_URL}/rest/v1/guestbook${q}`,{...o,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(o.headers||{})}});
 const load=async()=>{
   if(!live){render(local);return}
-  try{const r=await api('?select=name,message,created_at&order=created_at.desc&limit=200');if(!r.ok)throw 0;render(await r.json())}
+  try{let r=await api('?select=id,name,message,created_at&order=created_at.desc&limit=200');if(!r.ok)r=await api('?select=name,message,created_at&order=created_at.desc&limit=200');if(!r.ok)throw 0;render(await r.json())}
   catch(e){gl.innerHTML=''}
 };
 const setNote=t=>{gnote.textContent=t;setTimeout(()=>{gnote.textContent=''},2500)};
@@ -285,6 +288,26 @@ document.getElementById('gbForm').addEventListener('submit',async e=>{
     gm.value='';await load();if(!live)setNote('Preview only — this disappears on refresh.');
   }catch(err){setNote('Couldn’t save. Please try again.')}
   gbtn.disabled=false;
+});
+/* ===== 방명록 관리자: jevn.kr/#admin 으로 들어오면 비밀번호 칸이 생기고, 글마다 × 로 지울 수 있어요 ===== */
+let ADMIN='';try{ADMIN=sessionStorage.getItem('jevn-admin')||''}catch(e){}
+const showAdm=()=>{
+  if(document.querySelector('.gb .adm'))return;
+  const f=document.createElement('form');f.className='adm';
+  f.innerHTML='<input type="password" placeholder="admin password" aria-label="Admin password" autocomplete="current-password"><button type="submit">ok</button>';
+  document.getElementById('guestbook').prepend(f);
+  f.addEventListener('submit',e=>{e.preventDefault();const v=f.querySelector('input').value;if(!v)return;ADMIN=v;try{sessionStorage.setItem('jevn-admin',v)}catch(e){}f.remove();load()});
+};
+if(location.hash==='#admin'&&!ADMIN)showAdm();
+gl.addEventListener('click',async e=>{
+  const btn=e.target.closest('.del');if(!btn||!ADMIN)return;
+  btn.disabled=true;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/rpc/gb_delete`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:String(btn.dataset.id),p_pw:ADMIN})});
+    const ok=r.ok&&(await r.json())===true;
+    if(ok){await load()}
+    else{btn.disabled=false;setNote(r.ok?'Wrong password.':'Couldn’t delete.');if(r.ok){ADMIN='';try{sessionStorage.removeItem('jevn-admin')}catch(e){}showAdm();load()}}
+  }catch(err){btn.disabled=false;setNote('Couldn’t delete.')}
 });
 load();
 }
