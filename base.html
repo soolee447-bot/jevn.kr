@@ -35,6 +35,9 @@ figure.near{margin-top:calc(56px - var(--gap))}
 figure{margin:0}
 .clips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .clips video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;filter:grayscale(1)}
+.tex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tex video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#fff}
+@media(max-width:640px){.tex{grid-template-columns:minmax(0,1fr)}}
 .ig a{display:block;max-width:560px;margin:0 auto}
 .ig img{display:block;width:100%;height:auto;filter:grayscale(1)}
 .igph{display:grid;place-items:center;aspect-ratio:4/5;background:#000;color:#fff;font-size:14px}
@@ -130,11 +133,13 @@ const clips=[
   "/media/d1042449b4.mp4",
   "/media/1ddf2a5ba7.mp4"
 ];
+const textures=["/media/texture-1","/media/texture-2","/media/texture-3"];
 const feed=[
   {type:"profile", src:"/media/58d473c8d6.png"},
   {type:"video", url:"https://www.youtube.com/watch?v=xHCPA57gR70", title:"Runout"},
   {type:"video", url:"https://www.youtube.com/watch?v=eZWCpMyUDyk", title:"Additional sound", near:true},
   {type:"clips", url:"https://www.instagram.com/p/DGyBpeRys-0/", title:"From Sora"},
+  {type:"texture", title:"texture"},
   {type:"releases"}
 ];
 const releases=[
@@ -154,12 +159,15 @@ const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-
 
 document.getElementById('nav').innerHTML=links.filter(l=>l.url).map(l=>`<a ${l.url?`href="${esc(l.url)}" target="_blank" rel="noopener"`:''}>${esc(l.name)}</a>`).join('');
 
-document.getElementById('feed').innerHTML=feed.filter(f=>f.type==='releases'||f.type==='profile'||f.type==='insta'||f.type==='clips'||(f.type==='video'?ytId(f.url):f.src)).map(f=>{
+document.getElementById('feed').innerHTML=feed.filter(f=>f.type==='releases'||f.type==='profile'||f.type==='insta'||f.type==='clips'||f.type==='texture'||(f.type==='video'?ytId(f.url):f.src)).map(f=>{
   if(f.type==='profile'){
     return `<figure class="pf"><img src="${f.src}" alt="jevn"></figure>`;
   }
   if(f.type==='clips'){
     return `<figure><a class="clips" href="${esc(f.url)}" target="_blank" rel="noopener" aria-label="View on Instagram">${clips.map(c=>`<video data-src="${c}" muted loop playsinline preload="none"></video>`).join('')}</a>${f.title?`<figcaption><b>${esc(f.title)}</b></figcaption>`:''}</figure>`;
+  }
+  if(f.type==='texture'){
+    return `<figure><div class="tex">${textures.map(t=>`<video data-src="${t}.mp4" poster="${t}.jpg" muted loop playsinline preload="none"></video>`).join('')}</div>${f.title?`<figcaption><b>${esc(f.title)}</b></figcaption>`:''}</figure>`;
   }
   if(f.type==='insta'){
     return `<figure class="ig"><a href="${esc(f.url)}" target="_blank" rel="noopener" aria-label="View on Instagram">${f.img?`<img src="${f.img}" alt="">`:`<span class="igph">Instagram ↗</span>`}</a></figure>`;
