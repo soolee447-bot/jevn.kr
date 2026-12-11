@@ -36,8 +36,8 @@ figure{margin:0}
 .clips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .clips video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;filter:grayscale(1)}
 .tex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.tex video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#fff}
-.tex .fl0{overflow:hidden}
+.tex>div{overflow:hidden;background:#fff}
+.tex video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#fff;transform:scale(1.03)}
 .tex .fl0 video{animation:drift 9s ease-in-out infinite;will-change:transform}
 @keyframes drift{0%,100%{transform:scale(1.08) translate(0,1.6%) rotate(-.6deg)}50%{transform:scale(1.08) translate(-1%,-1.6%) rotate(.6deg)}}
 @media(prefers-reduced-motion:reduce){.tex .fl0 video{animation:none}}
