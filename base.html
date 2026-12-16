@@ -368,5 +368,42 @@ load();
   if(it)it.addEventListener('click',function(){setTimeout(go,900)});else go();
 })();
 </script>
+<script>
+/* ===== 연말 분위기: 12월 1일 ~ 1월 6일(한국 시간)에만 눈이 내리고 인사말이 보여요 =====
+   끄려면 SEASON=false 로 바꾸면 돼요. 주소 끝에 ?snow=1 / ?snow=0 으로 강제로 켜고 끌 수 있어요. */
+(function(){
+  var SEASON=true;
+  var k=new Date(Date.now()+9*3600e3),m=k.getUTCMonth()+1,d=k.getUTCDate(),y=k.getUTCFullYear();
+  var on=SEASON&&(m===12||(m===1&&d<=6));
+  var q=location.search.match(/[?&]snow=([01])/);if(q)on=q[1]==='1';
+  if(!on)return;
+  // 인사말: 크리스마스까지 / 연말 / 새해
+  var hi=(m===12&&d<=25)?'merry christmas':(m===12?'see you in '+(y+1):'happy new year '+y);
+  var hb=document.querySelector('header b');
+  if(hb){var s=document.createElement('span');s.className='xm';s.textContent=hi;hb.appendChild(s)}
+  var st=document.createElement('style');
+  st.textContent='header b .xm{margin-left:12px;font-size:13px;font-weight:400;color:#888;letter-spacing:0}#snow{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}';
+  document.head.appendChild(st);
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // 눈: 첫 화면 눈(eye)처럼 글자로 된 눈송이가 천천히 내려요
+  var cv=document.createElement('canvas');cv.id='snow';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+  var c=cv.getContext('2d'),W=0,H=0,R=1,F=[],CH=['·','.','*','+','·','*'];
+  function fit(){W=innerWidth;H=innerHeight;R=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*R);cv.height=Math.round(H*R)}
+  function flake(top){var z=Math.random();return{x:Math.random()*W,y:top?-20:Math.random()*H,z:z,s:8+z*9,v:.25+z*.55,ph:Math.random()*6.28,w:.3+Math.random()*.6,ch:CH[(Math.random()*CH.length)|0],a:.25+z*.45}}
+  fit();addEventListener('resize',fit);
+  var N=Math.round(Math.min(90,Math.max(35,W*H/16000)));for(var i=0;i<N;i++)F.push(flake(false));
+  var last=performance.now();
+  function step(now){
+    var dt=Math.min(3,(now-last)/16.7);last=now;
+    c.setTransform(R,0,0,R,0,0);c.clearRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle';
+    for(var i=0;i<F.length;i++){var f=F[i];
+      f.y+=f.v*dt;f.ph+=.012*dt;var x=f.x+Math.sin(f.ph)*14*f.w;
+      if(f.y>H+20){F[i]=flake(true);continue}
+      c.globalAlpha=f.a;c.fillStyle='#000';c.font='600 '+f.s.toFixed(1)+'px "IBM Plex Mono",ui-monospace,Menlo,monospace';
+      c.fillText(f.ch,x,f.y)}
+    requestAnimationFrame(step)}
+  requestAnimationFrame(step);
+})();
+</script>
 </body>
 </html>
