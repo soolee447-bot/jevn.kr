@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>notes — jevn</title>
+<title>blog — jevn</title>
 <meta name="description" content="jevn — writing.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://jevn.kr/notes/">
-<meta property="og:title" content="jevn — notes">
+<meta property="og:url" content="https://jevn.kr/blog/">
+<meta property="og:title" content="jevn — blog">
 <meta property="og:image" content="https://jevn.kr/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://jevn.kr/og.png">
@@ -50,16 +50,16 @@ footer{max-width:860px;margin:0 auto;padding:0 20px 48px;font-size:13px}
 <body>
 <header>
   <a href="/"><b>jevn</b></a>
-  <nav><a href="/notes/">notes</a></nav>
+  <nav><a href="/blog/">blog</a></nav>
 </header>
 <main id="main" aria-live="polite"></main>
 <footer>© 2026 jevn</footer>
 <script>
-/* ===== notes (글) =====
+/* ===== 블로그 =====
    글 올리는 법
-   1) notes/posts/ 폴더에 글 파일을 넣어요. 예: notes/posts/winter.md
-   2) notes/posts.json 맨 위에 한 줄 추가: {"slug": "winter", "title": "제목", "date": "2026-12-18"}
-   글 안에서: 빈 줄 = 문단, # 제목, > 인용, **굵게**, *기울게*, [글자](링크), ![](/notes/img/사진.jpg), --- 구분선 */
+   1) blog/posts/ 폴더에 글 파일을 넣어요. 예: blog/posts/winter.md
+   2) blog/posts.json 맨 위에 한 줄 추가: {"slug": "winter", "title": "제목", "date": "2026-12-18"}
+   글 안에서: 빈 줄 = 문단, # 제목, > 인용, **굵게**, *기울게*, [글자](링크), ![](/blog/img/사진.jpg), --- 구분선 */
 (function(){
   var M=document.getElementById('main');
   var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
@@ -89,21 +89,21 @@ footer{max-width:860px;margin:0 auto;padding:0 20px 48px;font-size:13px}
   var show=function(){
     var slug=new URLSearchParams(location.search).get('p');
     if(!slug){
-      document.title='notes — jevn';
-      M.innerHTML=posts.length?'<ul class="list">'+posts.map(function(p){return '<li><a href="?p='+encodeURIComponent(p.slug)+'"><b>'+esc(p.title)+'</b><time>'+esc(fmt(p.date))+'</time></a></li>'}).join('')+'</ul>':'<p class="empty">No notes yet.</p>';
+      document.title='blog — jevn';
+      M.innerHTML=posts.length?'<ul class="list">'+posts.map(function(p){return '<li><a href="?p='+encodeURIComponent(p.slug)+'"><b>'+esc(p.title)+'</b><time>'+esc(fmt(p.date))+'</time></a></li>'}).join('')+'</ul>':'<p class="empty">No posts yet.</p>';
       return;
     }
     var p=posts.filter(function(x){return x.slug===slug})[0];
-    if(!p||!/^[\w-]+$/.test(slug)){M.innerHTML='<p class="empty">Not found.</p><a class="back" href="/notes/">← all notes</a>';return}
+    if(!p||!/^[\w-]+$/.test(slug)){M.innerHTML='<p class="empty">Not found.</p><a class="back" href="/blog/">← all posts</a>';return}
     document.title=p.title+' — jevn';
-    fetch('/notes/posts/'+slug+'.md',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
-      M.innerHTML='<article><h1>'+esc(p.title)+'</h1><time class="meta">'+esc(fmt(p.date))+'</time><div class="body">'+md(t)+'</div></article><a class="back" href="/notes/">← all notes</a>';
+    fetch('/blog/posts/'+slug+'.md',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+      M.innerHTML='<article><h1>'+esc(p.title)+'</h1><time class="meta">'+esc(fmt(p.date))+'</time><div class="body">'+md(t)+'</div></article><a class="back" href="/blog/">← all posts</a>';
       scrollTo(0,0);
-    }).catch(function(){M.innerHTML='<p class="empty">Couldn’t load this post.</p><a class="back" href="/notes/">← all notes</a>'});
+    }).catch(function(){M.innerHTML='<p class="empty">Couldn’t load this post.</p><a class="back" href="/blog/">← all posts</a>'});
   };
-  fetch('/notes/posts.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(list){
+  fetch('/blog/posts.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(list){
     posts=(list||[]).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))});show();
-  }).catch(function(){M.innerHTML='<p class="empty">Couldn’t load notes.</p>'});
+  }).catch(function(){M.innerHTML='<p class="empty">Couldn’t load posts.</p>'});
 })();
 </script>
 </body>
