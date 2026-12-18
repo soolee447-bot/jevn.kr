@@ -161,7 +161,7 @@ const links=[
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:""};
 
-document.getElementById('nav').innerHTML=links.filter(l=>l.url).map(l=>`<a ${l.url?`href="${esc(l.url)}" target="_blank" rel="noopener"`:''}>${esc(l.name)}</a>`).join('');
+document.getElementById('nav').innerHTML='<a href="/blog/">blog</a>'+links.filter(l=>l.url).map(l=>`<a ${l.url?`href="${esc(l.url)}" target="_blank" rel="noopener"`:''}>${esc(l.name)}</a>`).join('');
 
 document.getElementById('feed').innerHTML=feed.filter(f=>f.type==='releases'||f.type==='profile'||f.type==='insta'||f.type==='clips'||f.type==='texture'||(f.type==='video'?ytId(f.url):f.src)).map(f=>{
   if(f.type==='profile'){

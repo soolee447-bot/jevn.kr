@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>blog — jevn</title>
+<meta name="description" content="jevn — writing.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jevn.kr/blog/">
+<meta property="og:title" content="jevn — blog">
+<meta property="og:image" content="https://jevn.kr/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jevn.kr/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&display=swap">
+<style>
+/* 본 사이트와 같은 흰 종이, 검정 글자, 회색 하나 */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#000;font:15px/1.6 "Noto Sans KR",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:860px;margin:0 auto;padding:40px 20px 56px}
+header b{font-weight:500;font-size:20px;letter-spacing:-.01em}
+header nav{display:flex;gap:18px}
+header a:hover{text-decoration:underline}
+main{max-width:620px;margin:0 auto;padding:0 20px 120px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.list a{display:flex;justify-content:space-between;gap:24px;padding:14px 0;border-bottom:1px solid #000}
+.list li:first-child a{border-top:1px solid #000}
+.list a:hover b{text-decoration:underline}
+.list b{font-weight:500}
+.list time,.meta{color:#888;font-size:13px;white-space:nowrap}
+.empty{color:#888;font-size:13px}
+article h1{font-weight:500;font-size:22px;line-height:1.4;letter-spacing:-.01em;margin:0 0 6px}
+.meta{display:block;margin-bottom:48px}
+.body{font-size:16px;line-height:1.9;overflow-wrap:anywhere;word-break:keep-all}
+.body p{margin:0 0 1.4em}
+.body h2,.body h3{font-weight:500;font-size:17px;margin:2.2em 0 .8em}
+.body a{text-decoration:underline}
+.body blockquote{margin:0 0 1.4em;padding-left:16px;border-left:1px solid #000;color:#555}
+.body blockquote p{margin:0}
+.body img{display:block;max-width:100%;height:auto;margin:0 auto 1.4em}
+.body hr{border:0;border-top:1px solid #000;width:40px;margin:2.4em 0}
+.body ul,.body ol{margin:0 0 1.4em;padding-left:1.3em}
+.back{display:inline-block;margin-top:64px;font-size:13px}
+.back:hover{text-decoration:underline}
+footer{max-width:860px;margin:0 auto;padding:0 20px 48px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <a href="/"><b>jevn</b></a>
+  <nav><a href="/blog/">blog</a></nav>
+</header>
+<main id="main" aria-live="polite"></main>
+<footer>© 2026 jevn</footer>
+<script>
+/* ===== 블로그 =====
+   글 올리는 법
+   1) blog/posts/ 폴더에 글 파일을 넣어요. 예: blog/posts/winter.md
+   2) blog/posts.json 맨 위에 한 줄 추가: {"slug": "winter", "title": "제목", "date": "2026-12-18"}
+   글 안에서: 빈 줄 = 문단, # 제목, > 인용, **굵게**, *기울게*, [글자](링크), ![](/blog/img/사진.jpg), --- 구분선 */
+(function(){
+  var M=document.getElementById('main');
+  var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var safeUrl=function(u){return /^(https?:\/\/|\/|#|mailto:)/i.test(u)?u:'#'};
+  var inline=function(s){
+    s=esc(s);
+    s=s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,function(_,a,u){return '<img src="'+safeUrl(u)+'" alt="'+a+'" loading="lazy">'});
+    s=s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,function(_,t,u){var x=safeUrl(u),ext=/^https?:/i.test(x);return '<a href="'+x+'"'+(ext?' target="_blank" rel="noopener"':'')+'>'+t+'</a>'});
+    s=s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');
+    return s;
+  };
+  var md=function(src){
+    var blocks=String(src).replace(/\r\n?/g,'\n').trim().split(/\n\s*\n/),out=[];
+    blocks.forEach(function(b){
+      var lines=b.split('\n');
+      if(/^#{1,3}\s/.test(b)&&lines.length===1){out.push('<h2>'+inline(b.replace(/^#+\s*/,''))+'</h2>');return}
+      if(/^(-{3,}|\*{3,})$/.test(b.trim())){out.push('<hr>');return}
+      if(lines.every(function(l){return /^>\s?/.test(l)})){out.push('<blockquote><p>'+lines.map(function(l){return inline(l.replace(/^>\s?/,''))}).join('<br>')+'</p></blockquote>');return}
+      if(lines.every(function(l){return /^[-*]\s/.test(l)})){out.push('<ul>'+lines.map(function(l){return '<li>'+inline(l.replace(/^[-*]\s/,''))+'</li>'}).join('')+'</ul>');return}
+      if(lines.every(function(l){return /^\d+\.\s/.test(l)})){out.push('<ol>'+lines.map(function(l){return '<li>'+inline(l.replace(/^\d+\.\s/,''))+'</li>'}).join('')+'</ol>');return}
+      out.push('<p>'+lines.map(inline).join('<br>')+'</p>');
+    });
+    return out.join('');
+  };
+  var fmt=function(d){return String(d||'').replace(/-/g,'.')};
+  var posts=[];
+  var show=function(){
+    var slug=new URLSearchParams(location.search).get('p');
+    if(!slug){
+      document.title='blog — jevn';
+      M.innerHTML=posts.length?'<ul class="list">'+posts.map(function(p){return '<li><a href="?p='+encodeURIComponent(p.slug)+'"><b>'+esc(p.title)+'</b><time>'+esc(fmt(p.date))+'</time></a></li>'}).join('')+'</ul>':'<p class="empty">No posts yet.</p>';
+      return;
+    }
+    var p=posts.filter(function(x){return x.slug===slug})[0];
+    if(!p||!/^[\w-]+$/.test(slug)){M.innerHTML='<p class="empty">Not found.</p><a class="back" href="/blog/">← all posts</a>';return}
+    document.title=p.title+' — jevn';
+    fetch('/blog/posts/'+slug+'.md',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+      M.innerHTML='<article><h1>'+esc(p.title)+'</h1><time class="meta">'+esc(fmt(p.date))+'</time><div class="body">'+md(t)+'</div></article><a class="back" href="/blog/">← all posts</a>';
+      scrollTo(0,0);
+    }).catch(function(){M.innerHTML='<p class="empty">Couldn’t load this post.</p><a class="back" href="/blog/">← all posts</a>'});
+  };
+  fetch('/blog/posts.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(list){
+    posts=(list||[]).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))});show();
+  }).catch(function(){M.innerHTML='<p class="empty">Couldn’t load posts.</p>'});
+})();
+</script>
+</body>
+</html>
